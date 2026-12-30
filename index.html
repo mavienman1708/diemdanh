@@ -12467,7 +12467,8 @@ td.so,th.so{text-align:center;font-variant-numeric:tabular-nums}
 #cpf{position:absolute;outline:2px dashed rgba(255,255,255,.55);box-shadow:0 0 0 2000px rgba(8,14,28,.4)}#cpf i.ok{border-color:#3ddc84;background:rgba(61,220,132,.25)}
 #cpt{margin:10px 16px 0;font-weight:600;text-align:center;min-height:24px}#cp .hang{margin:10px 0}#cp button{color:var(--muc)}
 .xet .dd[aria-pressed=false]{background:#fff;color:var(--nhat);border-color:var(--ke)}.xet .dd.C[aria-pressed=true]{background:var(--cn);border-color:var(--c);font-weight:700}
-.ngay4{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.ngay4 .hop{margin:0}
+.tkn{table-layout:fixed}.tkn td{padding:6px 8px 6px 0}.tkn th{padding-left:0}
+.ngay4{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}.ngay4 .hop{margin:0}
 .quet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
 .ten{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ke)}
 .ten button{min-height:36px;padding:3px 10px;font-size:14px}
@@ -12717,7 +12718,7 @@ function veConLai() {
   const b = S.buoi; if (!b || !$('#conlai')) return;
   const hv = theoTo(0), x = m => dau(b.loai, b.ngay, m), chua = hv.filter(h => !x(h.ma) || x(h.ma) === 'V'), n = hv.filter(h => x(h.ma) === 'C').length, p = hv.filter(h => x(h.ma) === 'P').length;
   $('#dem').innerHTML = `<b>${n}</b> có mặt · <b>${p}</b> có phép · <b>${chua.length}</b> chưa đến`;
-  $('#conlai').innerHTML = [...mangTo(), 0].map(t => { const d = chua.filter(h => h.to === t); return d.length ? `<h2 style="margin-top:0">${t ? 'Tổ ' + t : 'Chưa chia tổ'}: còn ${d.length}</h2>${d.map(h => `<div class="ten"><span>${e(h.hoTen)}</span><span><button data-c="${h.ma}">Có mặt</button> <button data-p="${h.ma}">Phép</button></span></div>`).join('')}<br>` : ''; }).join('') || '<p>Tất cả đã đến hoặc có phép.</p>';
+  $('#conlai').innerHTML = [...mangTo(), 0].map(t => { const d = chua.filter(h => h.to === t); return d.length ? `<h2 style="margin-top:0">${t ? 'Tổ ' + t : 'Chưa chia tổ'}: còn ${d.length}</h2>${d.map(h => `<div class="ten"><span>${tenTT(h)}</span><span><button data-c="${h.ma}">Có mặt</button> <button data-p="${h.ma}">Phép</button></span></div>`).join('')}<br>` : ''; }).join('') || '<p>Tất cả đã đến hoặc có phép.</p>';
 }
 function cham(ma, x) {
   const b = S.buoi; let d = buoiCua(b.loai, b.ngay); if (!d) S.cls.dd.push(d = {loai: b.loai, ngay: b.ngay, st: {}});
@@ -12866,7 +12867,12 @@ function phieu(t) {
       for (let i = 0; i <= hv.length; i++) d += `M0 ${k.y0 + i * L.h}H${x1}`;
       k.cot.forEach(c => d += `M${c.x} ${k.y}V${y2}`);
       v += `<path d="${d}" stroke="#555" stroke-width=".2" fill="none"/>`;
-      hv.forEach((h, i) => { v += chu(1.5, k.y0 + (i + .5) * L.h + 1.3, 3.6, `${i + 1}. ${e(h.hoTen)}`, h.hoTen.length > 24 ? 'textLength="49" lengthAdjust="spacingAndGlyphs"' : ''); });
+      hv.forEach((h, i) => {
+        const y = k.y0 + (i + .5) * L.h, vua = (x, c, max) => x.length * c * .52 > max ? `textLength="${max}" lengthAdjust="spacingAndGlyphs"` : '';
+        v += chu(1.5, y + 1.3, 3.6, i + 1 + '.');
+        if (h.tenThanh && L.h >= 6.6) v += chu(6.5, y - .7, 2.7, e(h.tenThanh), vua(h.tenThanh, 2.7, 44)) + chu(6.5, y + 2.7, 3.5, e(h.hoTen), vua(h.hoTen, 3.5, 44));
+        else { const x = (h.tenThanh + ' ' + h.hoTen).trim(); v += chu(6.5, y + 1.2, 3.3, e(x), vua(x, 3.3, 44)); }
+      });
       k.cot.forEach(c => {
         v += chu(c.x + L.w / 2, k.y + 5.8, 3.4, dn(c.b.ngay), giua + ' font-weight="700"');
         hv.forEach((_, i) => { v += `<circle cx="${L.o(c.x).toFixed(2)}" cy="${(k.y0 + (i + .5) * L.h).toFixed(2)}" r="${L.r}" fill="#fff" stroke="#333" stroke-width=".2"/>`; });
@@ -13028,7 +13034,7 @@ function vePhieu() {
   $('#m').innerHTML = `<h1>Xét phép rồi lưu</h1><p class="mo">Em không được tô đang để là V. Em nào có phép thì bấm P. Buổi đã lưu từ trước được bỏ qua.</p>
     ${buoi.length ? '' : '<p><b>Không có buổi mới trên phiếu này.</b></p>'}
     ${buoi.map(c => { const d = moi.filter(m => m.c === c), vang = d.filter(m => m.x.x !== 'C'); return `<div class="hop xet"><b>${tenB(c.b)}</b>: ${d.length - vang.length}/${d.length} em được tô có mặt
-      ${vang.map(m => `<div class="ten"><span>${e(m.x.h.hoTen)}${m.x.x === '?' ? '<span class="thanh nguy">Tô không rõ, hãy chọn</span>' : ''}</span><span style="white-space:nowrap">${m.x.x === '?' ? nut(m, 'C', '✓') + ' ' : ''}${nut(m, 'V', 'V')} ${nut(m, 'P', 'P')}</span></div>`).join('') || '<br><span class="mo">Đi đủ.</span>'}</div>`; }).join('')}
+      ${vang.map(m => `<div class="ten"><span>${tenTT(m.x.h)}${m.x.x === '?' ? '<span class="thanh nguy">Tô không rõ, hãy chọn</span>' : ''}</span><span style="white-space:nowrap">${m.x.x === '?' ? nut(m, 'C', '✓') + ' ' : ''}${nut(m, 'V', 'V')} ${nut(m, 'P', 'P')}</span></div>`).join('') || '<br><span class="mo">Đi đủ.</span>'}</div>`; }).join('')}
     ${ngoB.length ? `<p class="nguy">Tô quá nhạt nên chưa nhận: ${ngoB.map(c => tenB(c.b)).join(', ')}.</p>` : ''}
     ${som.length ? `<p class="nguy">Có ô được tô ở ngày chưa tới, đã bỏ qua: ${som.map(c => tenB(c.b)).join(', ')}.</p>` : ''}
     ${khac.length ? `<details class="hop"><summary>${khac.length} chỗ khác với dữ liệu đã lưu (đang giữ dữ liệu đã lưu)</summary>${khac.map(m => `<label class="hang"><input type="checkbox" data-khac="${m.id}" style="width:22px;min-height:22px">Đổi ${e(m.x.h.hoTen)}, ${tenB(m.c.b)}: ${ten[m.cu]} → ${ten[m.x.x]}</label>`).join('')}</details>` : ''}
@@ -13053,6 +13059,7 @@ function theQR(t) {
 }
 
 /* ---------- Tổng kết ---------- */
+const tenTT = h => `${h.tenThanh ? `<span class="thanh">${e(h.tenThanh)}</span>` : ''}${e(h.hoTen)}`;
 function veTong() {
   const l = S.cls.lop, coNgay = [...new Set(S.cls.dd.filter(b => Object.keys(b.st).length).map(b => b.ngay))].sort();
   const thang = [...new Set(coNgay.map(d => d.slice(0, 7)))], che = S.che || 'ngay';
@@ -13064,15 +13071,16 @@ function veTong() {
   if (che === 'ngay') {
     const buoi = S.cls.dd.filter(b => b.ngay === S.ngayTK).sort((a, b) => LOAI.indexOf(a.loai) - LOAI.indexOf(b.loai));
     than = `<div class="hang kin"><button id="tkt" ${i ? '' : 'disabled'} aria-label="Ngày trước">‹</button><select id="tkn" aria-label="Chọn ngày">${coNgay.slice().reverse().map(d => `<option value="${d}" ${d === S.ngayTK ? 'selected' : ''}>${thu(d)} ${dn(d)}</option>`).join('')}</select><button id="tks" ${i < coNgay.length - 1 ? '' : 'disabled'} aria-label="Ngày sau">›</button></div>
-      <div class="ngay4">${buoi.map(b => { const loc = x => hv.filter(h => (b.st[h.ma] || '') === x), ds = (x, ten, lop) => { const d = loc(x); return d.length ? `<p style="margin:10px 0 2px" class="${lop}"><b>${ten}: ${d.length}</b></p>${d.map(h => `<div>${e(h.hoTen)}${h.to ? ` <span class="mo">(tổ ${h.to})</span>` : ''}</div>`).join('')}` : ''; };
-        return `<div class="hop"><h2 style="margin:0">${TEN[b.loai]}</h2><p style="margin:4px 0"><b style="font-size:26px">${loc('C').length}</b> / ${hv.length} có mặt</p>${ds('V', 'Vắng không phép', 'nguy')}${ds('P', 'Vắng có phép', '')}${ds('', 'Chưa điểm danh', 'mo')}${loc('C').length === hv.length ? '<p class="mo">Đi đủ.</p>' : ''}</div>`; }).join('')}</div>`;
+      <div class="ngay4">${buoi.map(b => { const loc = x => hv.filter(h => (b.st[h.ma] || '') === x), ds = (x, ten, lop) => { const d = loc(x); return d.length ? `<tr><td colspan="3" class="${lop}" style="padding-top:14px"><b>${ten}: ${d.length}</b></td></tr>${d.map(h => `<tr><td class="mo">${e(h.tenThanh)}</td><td>${e(h.hoTen)}</td><td class="so">${h.to || ''}</td></tr>`).join('')}` : ''; };
+        return `<div class="hop"><h2 style="margin:0">${TEN[b.loai]}</h2><p style="margin:4px 0"><b style="font-size:26px">${loc('C').length}</b> / ${hv.length} có mặt</p>${loc('C').length < hv.length ? `<table class="tkn"><colgroup><col style="width:31%"><col><col style="width:46px"></colgroup><tr><th>Tên thánh</th><th>Họ và tên</th><th class="so">Tổ</th></tr>${ds('V', 'Vắng không phép', 'nguy')}${ds('P', 'Vắng có phép', '')}${ds('', 'Chưa điểm danh', 'mo')}</table>` : ''}${loc('C').length === hv.length ? '<p class="mo">Đi đủ.</p>' : ''}</div>`; }).join('')}</div>`;
   } else {
     const trong = d => ky === 'nam' || (ky === 'hk1' ? d < l.hk2 : ky === 'hk2' ? d >= l.hk2 : d.startsWith(ky)), dd = S.cls.dd.filter(b => trong(b.ngay)).sort((a, b) => a.ngay < b.ngay ? -1 : 1);
     const n = (h, k, x) => dd.filter(b => k.includes(b.loai) && b.st[h.ma] === x).length;
     than = `<div class="hang kin"><select id="tkk" aria-label="Chọn khoảng">${thang.slice().reverse().map(t => `<option value="${t}" ${t === ky ? 'selected' : ''}>Tháng ${+t.slice(5)}/${t.slice(0, 4)}</option>`).join('')}${[['hk1', 'Học kỳ 1'], ['hk2', 'Học kỳ 2'], ['nam', 'Cả năm']].map(([a, b]) => `<option value="${a}" ${a === ky ? 'selected' : ''}>${b}</option>`).join('')}</select></div>
-      <p class="mo">Bấm vào tên để xem những ngày vắng. Thánh lễ gộp thứ 5 và Chúa nhật.</p>
-      <div class="cuon"><table><tr><th rowspan="2">Học viên</th><th colspan="2" class="so">Giáo lý</th><th colspan="2" class="so">Thánh lễ</th></tr><tr><th class="so">V</th><th class="so">P</th><th class="so">V</th><th class="so">P</th></tr>
-      ${hv.map(h => { const v = dd.filter(b => /[VP]/.test(b.st[h.ma] || '')); return `<tr><td>${v.length ? `<details><summary>${e(h.hoTen)}</summary><span class="mo">${v.map(b => `${NGAN[b.loai]} ${dn(b.ngay)}: ${b.st[h.ma]}`).join('<br>')}</span></details>` : e(h.hoTen)}</td>${[n(h, ['GL'], 'V'), n(h, ['GL'], 'P'), n(h, ['T5', 'CN'], 'V'), n(h, ['T5', 'CN'], 'P')].map(x => `<td class="so">${x || '<span class="mo">0</span>'}</td>`).join('')}</tr>`; }).join('')}</table></div>`;
+      <p class="mo">Bảng đếm số buổi vắng. Bấm vào tên để xem chi tiết Giáo lý, lễ thứ 5 và lễ Chúa nhật.</p>
+      <div class="cuon"><table><tr><th rowspan="2">Học viên</th><th colspan="2" class="so">Giáo lý</th><th colspan="2" class="so">Lễ T5</th><th colspan="2" class="so">Lễ CN</th></tr><tr><th class="so">V</th><th class="so">P</th><th class="so">V</th><th class="so">P</th><th class="so">V</th><th class="so">P</th></tr>
+      ${hv.map(h => { const ke = (k, ten) => { const co = dd.filter(b => k.includes(b.loai) && b.st[h.ma]), v = co.filter(b => b.st[h.ma] !== 'C'); return `<div><b>${ten}:</b> ${!co.length ? 'chưa điểm danh buổi nào' : `có mặt ${co.length - v.length}/${co.length} buổi` + (v.length ? ', vắng ' + v.map(b => `${dn(b.ngay)} (${b.st[h.ma]})`).join(', ') : ', không vắng')}</div>`; };
+        return `<tr><td><details><summary><span style="display:inline-block;vertical-align:top">${tenTT(h)}</span></summary><div class="mo" style="margin-top:4px">${ke(['GL'], 'Giáo lý')}${ke(['T5'], 'Lễ thứ 5')}${ke(['CN'], 'Lễ Chúa nhật')}</div></details></td>${[n(h, ['GL'], 'V'), n(h, ['GL'], 'P'), n(h, ['T5'], 'V'), n(h, ['T5'], 'P'), n(h, ['CN'], 'V'), n(h, ['CN'], 'P')].map(x => `<td class="so">${x || '<span class="mo">0</span>'}</td>`).join('')}</tr>`; }).join('')}</table></div>`;
   }
   $('#m').innerHTML = `<h1>Tổng kết</h1><div class="hang kin"><span class="loc">${[['ngay', 'Theo ngày'], ['ky', 'Theo tháng, học kỳ']].map(([a, b]) => `<button data-che="${a}" aria-pressed="${che === a}">${b}</button>`).join('')}</span></div>
     <div class="loc kin">${[0, ...mangTo()].map(x => `<button data-loc="${x}" aria-pressed="${S.loc === x}">${x ? 'Tổ ' + x : 'Cả lớp'}</button>`).join('')}</div>${than}`;
